@@ -1,87 +1,145 @@
-import { ArrowRight, CalendarDays, CheckCircle2, Globe2, Play, Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { HeroVisual } from "@/components/hero/HeroVisual";
+import { ArrowRight, Check, ChevronDown, Phone } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
+import { industryOptions, type IndustryId } from "@/components/hero/heroIndustries";
 import { contact } from "@/config/contact";
 
-const trustPoints = ["Professional Websites", "AI Chatbots & Automation", "CRM & Lead Tracking", "Pakistan & Global Clients"];
+const HERO_IMAGE = "/images/hero-executive-desk.webp";
+
+const trustItems = ["Fast Launch", "Simple to Use", "Direct WhatsApp Support"];
 
 export function Hero() {
+  const [selectedIndustryId, setSelectedIndustryId] = useState<IndustryId>("all");
+  const prefersReducedMotion = useReducedMotion();
+
+  const selectedIndustry =
+    industryOptions.find((item) => item.id === selectedIndustryId) ?? industryOptions[0];
+
+  const dynamicWhatsappHref = `${contact.whatsappBaseUrl}?text=${encodeURIComponent(
+    selectedIndustry.whatsappText,
+  )}`;
+
   return (
-    <section
-      id="home"
-      className="relative overflow-hidden bg-gradient-to-br from-white via-[#f7fbff] to-emerald-50/40 pt-28 sm:pt-32"
-    >
-      <img
-        src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=70"
-        alt=""
-        aria-hidden="true"
-        width={1200}
-        height={675}
-        decoding="async"
-        fetchPriority="high"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15"
-      />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/45" />
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-35 [mask-image:radial-gradient(circle_at_top_left,black,transparent_56%)]" />
-      <div className="container-page grid min-h-[690px] min-w-0 items-center gap-9 pb-12 lg:grid-cols-[minmax(0,0.98fr)_minmax(0,1.02fr)] lg:gap-12 lg:pb-16">
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="relative z-10 min-w-0 max-w-[calc(100vw-2.5rem)] sm:max-w-3xl"
-        >
-          <div className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-xs font-extrabold text-slate-900 shadow-sm ring-1 ring-emerald-100 sm:mb-7">
-            <Sparkles className="h-4 w-4 text-emerald-600" />
-            Pakistan-based digital solutions company serving local and international clients
-          </div>
+    <section id="home" className="bg-white">
+      {/* Full-Bleed Editorial Hero Stage */}
+      <div className="relative flex min-h-[580px] items-center overflow-hidden bg-white pb-10 pt-28 lg:min-h-[620px] lg:pb-12 lg:pt-32">
+        {/* Desktop Full-Bleed Background Photo Layer */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
+          <img
+            src={HERO_IMAGE}
+            alt="Karobar Jadeed executive business systems desk with dashboard, WhatsApp automation, QR stand, and POS"
+            width={1600}
+            height={1000}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="h-full w-full object-cover object-right"
+          />
+          {/* Precision Horizontal Contrast Veil for AAA readability on left while keeping laptop & phone crystal clear */}
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 via-38% to-transparent to-62%" />
+          {/* Subtle Bottom Fade into the 4-Tab Showcase */}
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white via-transparent to-transparent" />
+        </div>
 
-          <h1 className="max-w-full break-words font-display text-[2rem] font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:max-w-4xl sm:text-5xl lg:text-[4rem] lg:leading-[1.04] xl:text-[4.35rem]">
-            <span className="block sm:inline">Website Development, </span>
-            <span className="block sm:inline">AI Automation & </span>
-            <span className="block bg-gradient-to-r from-emerald-600 via-teal-500 to-blue-600 bg-clip-text text-transparent sm:inline">
-              Custom Software Solutions
-            </span>
-          </h1>
+        {/* Left-Aligned Conversion Content */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.5, ease: "easeOut" }}
+            className="w-full lg:max-w-[54%]"
+          >
+            {/* Bold Deep Navy Headline */}
+            <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B2559] sm:text-5xl lg:text-[54px]">
+              Websites, <span className="text-[#059669]">WhatsApp AI</span> &amp; Software That Grow Your Business.
+            </h1>
 
-          <p className="mt-5 max-w-2xl text-base font-medium leading-7 text-slate-600 sm:mt-7 sm:text-lg sm:leading-8">
-            Karobar Jadeed helps businesses in Pakistan and worldwide build professional websites, AI chatbots,
-            WhatsApp automation, CRM systems, and custom software that generate leads and simplify daily operations.
-          </p>
+            {/* Layman-Friendly Subheadline */}
+            <p className="mt-5 max-w-xl text-base font-medium leading-relaxed text-slate-600 sm:text-lg">
+              We build fast websites, automated WhatsApp replies, easy shop billing software, and Google Maps rankings
+              — so you win more customers with less manual work.
+            </p>
 
-          <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {trustPoints.map((item) => (
-              <div key={item} className="flex min-h-12 items-center gap-2 rounded-2xl border border-white/80 bg-white/75 px-4 py-3 text-sm font-extrabold leading-5 text-slate-800 shadow-sm backdrop-blur">
-                {item.includes("Global") || item.includes("Pakistan") ? (
-                  <Globe2 className="h-4 w-4 shrink-0 text-blue-600" />
-                ) : (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                )}
-                {item}
+            {/* Elevated Pill Action Bar: Niche Selector + WhatsApp CTA */}
+            <div className="mt-7 max-w-xl">
+              <div className="flex flex-col items-stretch gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-lg shadow-[#0B2559]/5 sm:flex-row sm:items-center sm:rounded-full">
+                <div className="relative flex-1">
+                  <label htmlFor="hero-industry-select" className="sr-only">
+                    Select Your Industry
+                  </label>
+                  <select
+                    id="hero-industry-select"
+                    value={selectedIndustryId}
+                    onChange={(e) => setSelectedIndustryId(e.target.value as IndustryId)}
+                    className="min-h-[48px] w-full cursor-pointer appearance-none rounded-xl bg-[#F4F8FB] pl-4 pr-10 text-sm font-bold text-[#0B2559] outline-none transition focus:ring-2 focus:ring-[#059669]/30 sm:rounded-full"
+                  >
+                    {industryOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0B2559]/70"
+                  />
+                </div>
+
+                <a
+                  href={dynamicWhatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 text-sm font-bold text-white shadow-[0_8px_22px_rgba(5,150,105,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] focus-visible:ring-offset-2 active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:rounded-full sm:px-6"
+                >
+                  <Phone className="h-4 w-4 shrink-0" />
+                  <span>WhatsApp {contact.phoneDisplay}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                </a>
               </div>
-            ))}
-          </div>
+            </div>
 
-          <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:gap-4">
-            <Button asChild size="lg" className="w-full bg-gradient-to-r from-[#006f54] to-[#00975f] sm:w-auto">
-              <a href={contact.whatsappUrl} target="_blank" rel="noreferrer">
-                <CalendarDays className="h-5 w-5" />
-                Book Free Consultation
-                <ArrowRight className="h-5 w-5" />
-              </a>
-            </Button>
-            <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto">
-              <a href="#services">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-emerald-50 text-emerald-700">
-                  <Play className="h-4 w-4 fill-current" />
-                </span>
-                View Our Services
-              </a>
-            </Button>
-          </div>
-        </motion.div>
+            {/* Quick Trust Row */}
+            <ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold text-[#0B2559] sm:text-sm">
+              {trustItems.map((item) => (
+                <li key={item} className="inline-flex items-center gap-1.5">
+                  <span className="grid h-4 w-4 place-items-center rounded-full bg-[#059669]/12 text-[#059669]">
+                    <Check className="h-3 w-3 stroke-[3]" />
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
 
-        <HeroVisual />
+          {/* Mobile & Tablet Editorial Photo Card (Never Behind Text) */}
+          <div className="mt-8 lg:hidden">
+            <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F4F8FB] shadow-md">
+              <div className="aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src={HERO_IMAGE}
+                  alt="Karobar Jadeed executive business systems desk with dashboard, WhatsApp, QR stand, and POS"
+                  width={1600}
+                  height={1000}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  className="h-full w-full object-cover object-right"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Subtle Non-Obstructive Floating Proof Badge (Desktop Bottom-Right, clear of floating WhatsApp icon) */}
+        <div className="absolute bottom-8 right-24 z-10 hidden items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-white/90 px-4 py-2.5 shadow-lg backdrop-blur-md lg:flex">
+          <span className="relative flex h-2.5 w-2.5 shrink-0">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#059669] opacity-75 motion-reduce:animate-none" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#059669]" />
+          </span>
+          <span className="text-xs font-extrabold tracking-tight text-[#0B2559]">
+            Live Business Systems &bull; Web, WhatsApp &amp; POS
+          </span>
+        </div>
       </div>
     </section>
   );

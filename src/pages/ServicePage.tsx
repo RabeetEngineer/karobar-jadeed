@@ -1,12 +1,422 @@
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  MessageCircle,
+  RotateCcw,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { ContactForm } from "@/components/shared/ContactForm";
 import { SEO, baseSchemas, breadcrumbSchema, faqSchema } from "@/components/seo/SEO";
 import { contact } from "@/config/contact";
 import { industries } from "@/data/industries";
 import { services } from "@/data/services";
+import { getServiceStory, standardBuildSteps, type ServiceDemo } from "@/data/serviceStories";
+
+const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
+const AUTO_ADVANCE_MS = 4500;
+
+/* ----------------------------- Motion helpers ----------------------------- */
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(query.matches);
+    const onChange = (event: MediaQueryListEvent) => setReduced(event.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  return reduced;
+}
+
+function useInView<T extends Element>(options: { once?: boolean; rootMargin?: string } = {}) {
+  const { once = true, rootMargin = "0px 0px -10% 0px" } = options;
+  const ref = useRef<T>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          if (once) observer.disconnect();
+        } else if (!once) {
+          setInView(false);
+        }
+      },
+      { rootMargin, threshold: 0.1 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [once, rootMargin]);
+
+  return { ref, inView };
+}
+
+function Reveal({ children, className = "", delay = 0 }: PropsWithChildren<{ className?: string; delay?: number }>) {
+  const { ref, inView } = useInView<HTMLDivElement>();
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: inView ? `${delay}ms` : "0ms" }}
+      className={`transition-[opacity,transform] duration-700 ${EASE} motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
+        inView ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+/* -------------------------- Hero interactive stage ------------------------ */
+
+function HeroServiceStage({
+  demo,
+  image,
+  imageFit,
+  title,
+}: {
+  demo: ServiceDemo;
+  image: string;
+  imageFit: "cover" | "contain";
+  title: string;
+}) {
+  const [tab, setTab] = useState<"overview" | "demo">("overview");
+  const [option1, setOption1] = useState(demo.group1Options[0]);
+  const [option2, setOption2] = useState(demo.group2Options[0]);
+  const [confirmed, setConfirmed] = useState(false);
+
+  const handleReset = () => {
+    setConfirmed(false);
+    setOption1(demo.group1Options[0]);
+    setOption2(demo.group2Options[0]);
+  };
+
+  return (
+    <div className="group">
+      <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-[0_24px_50px_-20px_rgba(11,37,89,0.16)]">
+        {/* Clean 2-Tab Switcher */}
+        <div
+          role="tablist"
+          aria-label="Service preview mode"
+          className="grid grid-cols-2 gap-2 border-b border-[#E2E8F0] bg-[#FAFBFD] p-2"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "overview"}
+            onClick={() => setTab("overview")}
+            className={`min-h-[44px] rounded-2xl px-4 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] ${
+              tab === "overview"
+                ? "bg-white text-[#0B2559] shadow-sm ring-1 ring-[#E2E8F0]"
+                : "text-slate-600 hover:bg-white/60 hover:text-[#0B2559]"
+            }`}
+          >
+            Overview
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "demo"}
+            onClick={() => setTab("demo")}
+            className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] ${
+              tab === "demo" ? "bg-[#0B2559] text-white shadow-sm" : "text-[#0B2559] hover:bg-white/80"
+            }`}
+          >
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#059669] opacity-75 motion-reduce:animate-none" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#059669]" />
+            </span>
+            Try Live Demo
+          </button>
+        </div>
+
+        {/* Fixed-height stage so switching tabs never shifts the page */}
+        <div className="h-[370px] w-full overflow-hidden bg-[#F4F8FB] sm:h-[400px]">
+          {tab === "overview" ? (
+            <div className={`h-full w-full overflow-hidden ${imageFit === "contain" ? "bg-white" : "bg-[#F4F8FB]"}`}>
+              <img
+                src={image}
+                alt={`${title} by Karobar Jadeed`}
+                width={1200}
+                height={900}
+                loading="eager"
+                decoding="async"
+                className={`h-full w-full transition-transform duration-700 ${EASE} group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
+                  imageFit === "contain" ? "bg-white object-contain p-2" : "object-cover object-center"
+                }`}
+              />
+            </div>
+          ) : !confirmed ? (
+            <div className="flex h-full flex-col justify-between bg-white p-5 sm:p-6">
+              <div className="space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#059669]">
+                    Step 1 • Pick a Sample Need
+                  </span>
+                  <span className="rounded-full border border-[#E2E8F0] bg-[#FAFBFD] px-2.5 py-0.5 text-xs font-bold text-[#0B2559]">
+                    Interactive Preview
+                  </span>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[#0B2559]">
+                    {demo.group1Label}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {demo.group1Options.map((opt) => {
+                      const active = option1 === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setOption1(opt)}
+                          className={`min-h-[46px] rounded-xl border px-3 py-2 text-left text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] ${
+                            active
+                              ? "border-[#059669] bg-white text-[#0B2559] ring-2 ring-[#059669]/20"
+                              : "border-[#E2E8F0] bg-[#FAFBFD] text-slate-600 hover:border-[#0B2559]/30 hover:bg-white"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[#0B2559]">
+                    {demo.group2Label}
+                  </p>
+                  <div className="flex flex-wrap gap-2.5">
+                    {demo.group2Options.map((opt) => {
+                      const active = option2 === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setOption2(opt)}
+                          className={`min-h-[44px] rounded-xl border px-4 py-2 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] ${
+                            active
+                              ? "border-[#0B2559] bg-[#0B2559] text-white"
+                              : "border-[#E2E8F0] bg-[#FAFBFD] text-slate-600 hover:border-[#0B2559]/30 hover:bg-white"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Compact summary box right above the CTA so there is zero blank white gap */}
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F4F8FB] px-4 py-3">
+                  <p className="text-xs font-extrabold text-[#0B2559]">
+                    Selected: <span className="text-[#059669]">{option1}</span> • {option2}
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-slate-600">
+                    Instant WhatsApp confirmation + CRM save
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setConfirmed(true)}
+                className="group/demo inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 text-sm font-bold text-white transition-colors hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] focus-visible:ring-offset-2 active:scale-[0.99] sm:text-base"
+              >
+                {demo.actionLabel}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover/demo:translate-x-1 motion-reduce:transition-none" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex h-full flex-col justify-between bg-[#F4F8FB] p-5 sm:p-6">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#059669]">
+                    Step 2 • Live System Result
+                  </span>
+                </div>
+
+                {/* Card 1: Clean Organized Preview */}
+                <div className="rounded-2xl border border-[#059669]/35 bg-white p-4 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#059669]">
+                      <CheckCircle2 className="h-4 w-4" />
+                      {demo.previewHeader}
+                    </span>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#059669]">
+                      {demo.statusBadge}
+                    </span>
+                  </div>
+                  <p className="mt-2 rounded-xl bg-[#F4F8FB] p-3 text-sm font-medium leading-6 text-[#0B2559]">
+                    {demo.previewBody(option1, option2)}
+                  </p>
+                </div>
+
+                {/* Card 2: Owner Dashboard Status */}
+                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5">
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[#0B2559]">
+                    <CheckCircle2 className="h-4 w-4 text-[#059669]" />
+                    Your Business Dashboard
+                  </div>
+                  <p className="mt-1.5 text-xs font-bold text-slate-600 sm:text-sm">
+                    {demo.dashboardSummary(option1, option2)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 text-sm font-bold text-[#0B2559] transition-colors hover:border-[#0B2559]/35 hover:bg-[#FAFBFD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Reset &amp; Try Again
+                </button>
+                <a
+                  href="#consultation"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-sm font-extrabold text-[#059669] hover:underline"
+                >
+                  Get this setup
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-4 flex justify-center">
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-bold text-[#0B2559]">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#059669] opacity-60 motion-reduce:animate-none" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#059669]" />
+          </span>
+          Built Around Your Business • Fast Setup
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------- Process timeline ---------------------------- */
+
+function BuildProcessTimeline({ steps, previews }: { steps: string[]; previews: string[] }) {
+  const [active, setActive] = useState(0);
+  const [userInteracted, setUserInteracted] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
+  const { ref, inView } = useInView<HTMLDivElement>({ once: false, rootMargin: "0px" });
+
+  const autoPlaying = inView && !paused && !userInteracted && !reducedMotion;
+
+  useEffect(() => {
+    if (!autoPlaying) return;
+    const timer = window.setInterval(() => setActive((prev) => (prev + 1) % steps.length), AUTO_ADVANCE_MS);
+    return () => window.clearInterval(timer);
+  }, [autoPlaying, steps.length]);
+
+  const progress = ((active + 1) / steps.length) * 100;
+
+  return (
+    <div
+      ref={ref}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+      className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#059669]">
+          Step {active + 1} of {steps.length}
+        </p>
+        <span className="text-xs font-semibold text-slate-500">
+          {autoPlaying ? "Playing automatically" : "Tap any step"}
+        </span>
+      </div>
+
+      {/* Emerald progress bar */}
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#F4F8FB]">
+        <div
+          className={`h-full rounded-full bg-[#059669] transition-[width] duration-500 ${EASE} motion-reduce:transition-none`}
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+
+      <ol className="relative mt-5 space-y-1.5" role="tablist" aria-label="How we build and launch your system">
+        {steps.map((step, index) => {
+          const isActive = index === active;
+          const isDone = index < active;
+          return (
+            <li key={step}>
+              <button
+                type="button"
+                role="tab"
+                id={`process-tab-${index}`}
+                aria-selected={isActive}
+                aria-controls="process-preview"
+                onClick={() => {
+                  setActive(index);
+                  setUserInteracted(true);
+                }}
+                className={`flex min-h-[48px] w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] ${
+                  isActive
+                    ? "border-[#059669]/40 bg-[#059669]/[0.06]"
+                    : "border-transparent hover:border-[#E2E8F0] hover:bg-[#FAFBFD]"
+                }`}
+              >
+                <span
+                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-extrabold transition-colors duration-300 ${
+                    isActive
+                      ? "bg-[#059669] text-white"
+                      : isDone
+                        ? "bg-[#059669]/15 text-[#059669]"
+                        : "border border-[#E2E8F0] bg-[#F4F8FB] text-slate-500"
+                  }`}
+                >
+                  {isDone ? <Check className="h-4 w-4" /> : index + 1}
+                </span>
+                <span className={`text-sm font-bold ${isActive ? "text-[#0B2559]" : "text-slate-600"}`}>{step}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div
+        id="process-preview"
+        role="tabpanel"
+        aria-labelledby={`process-tab-${active}`}
+        aria-live={userInteracted ? "polite" : "off"}
+        className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F4F8FB] p-4"
+      >
+        <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#0B2559]">What we do here</p>
+        <p
+          key={active}
+          className="mt-1.5 animate-[fadeIn_0.4s_ease-out] text-sm font-medium leading-6 text-slate-700 motion-reduce:animate-none"
+        >
+          {previews[active]}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------- Page ---------------------------------- */
 
 export function ServicePage() {
   const { slug } = useParams();
@@ -14,18 +424,25 @@ export function ServicePage() {
 
   if (!service) return <Navigate to="/services" replace />;
 
+  const story = getServiceStory(service);
   const relatedServices = services.filter((item) => service.relatedServices.includes(item.slug));
   const relatedIndustries = industries.filter((item) => service.relatedIndustries.includes(item.slug));
 
   return (
-    <main className="bg-[#f8fbff] pt-32">
+    <main className="bg-[#FAFBFD] pt-10 sm:pt-12">
+      <style>{`@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }`}</style>
       <SEO
         title={service.seoTitle}
         description={service.metaDescription}
         canonicalPath={`/services/${service.slug}`}
+        image={story.image}
         jsonLd={[
           ...baseSchemas(),
-          breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }, { name: service.title, path: `/services/${service.slug}` }]),
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Services", path: "/services" },
+            { name: service.title, path: `/services/${service.slug}` },
+          ]),
           {
             "@context": "https://schema.org",
             "@type": "Service",
@@ -39,118 +456,227 @@ export function ServicePage() {
         ]}
       />
 
-      <section className="container-page pb-16 pt-8">
-        <Breadcrumbs items={[{ label: "Services", href: "/services" }, { label: service.title, href: `/services/${service.slug}` }]} />
-        <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-          <div>
-            <p className="section-kicker">Service</p>
-            <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl">{service.title}</h1>
-            <p className="mt-5 max-w-2xl text-lg font-semibold leading-8 text-slate-600">{service.description}</p>
+      {/* ------------------------------ Hero ------------------------------ */}
+      <section className="container-page pb-14 pt-28 sm:pb-20 sm:pt-32">
+        <Breadcrumbs
+          items={[
+            { label: "Services", href: "/services" },
+            { label: service.title, href: `/services/${service.slug}` },
+          ]}
+        />
+        <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-14">
+          <Reveal>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0B2559]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+              {story.category}
+            </span>
+            <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-[#0B2559] sm:text-5xl lg:text-[54px]">
+              {story.headline}
+            </h1>
+            <p className="mt-5 max-w-xl text-lg font-medium leading-8 text-slate-600">{story.subheadline}</p>
+
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg">
-                <a href={contact.whatsappUrl} target="_blank" rel="noreferrer">
-                  Book Free Consultation <ArrowRight className="h-5 w-5" />
-                </a>
-              </Button>
-              <Button asChild variant="secondary" size="lg">
-                <a href={contact.whatsappUrl} target="_blank" rel="noreferrer">
-                  Chat on WhatsApp
-                </a>
-              </Button>
+              <a
+                href="#consultation"
+                className="group/cta inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-[#059669] px-6 text-base font-bold text-white transition-colors hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] focus-visible:ring-offset-2 active:scale-[0.99]"
+              >
+                Book Free Consultation
+                <ArrowRight className="h-5 w-5 transition-transform group-hover/cta:translate-x-1 motion-reduce:transition-none" />
+              </a>
+              <a
+                href={contact.whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-[#0B2559] px-6 text-base font-bold text-white transition-colors hover:bg-[#0B2559]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2559] focus-visible:ring-offset-2 active:scale-[0.99]"
+              >
+                <MessageCircle className="h-5 w-5" />
+                WhatsApp Us
+              </a>
             </div>
-          </div>
-          <div className="rounded-[30px] bg-white p-6 shadow-glass">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-emerald-700">Who it is for</p>
-            <p className="mt-3 text-base font-semibold leading-7 text-slate-700">{service.whoFor}</p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {service.benefits.slice(0, 4).map((benefit) => (
-                <div key={benefit} className="rounded-2xl bg-emerald-50 p-4 text-sm font-extrabold text-emerald-900">
-                  {benefit}
-                </div>
-              ))}
-            </div>
+          </Reveal>
+
+          <Reveal delay={120}>
+            <HeroServiceStage
+              key={service.slug}
+              demo={story.demo}
+              image={story.image}
+              imageFit={story.imageFit}
+              title={service.title}
+            />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ------------------------- Before vs. After ------------------------- */}
+      <section className="border-y border-[#E2E8F0] bg-white py-14 sm:py-20">
+        <div className="container-page">
+          <Reveal className="max-w-2xl">
+            <p className="section-kicker">The Difference</p>
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#0B2559] sm:text-4xl">
+              Your business before and after
+            </h2>
+          </Reveal>
+
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <Reveal>
+              <article className="h-full rounded-2xl border border-rose-200/70 bg-[#FAFBFD] p-6 sm:p-7">
+                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-rose-700/80">Before</p>
+                <h3 className="mt-2 font-display text-xl font-extrabold text-[#0B2559] sm:text-2xl">
+                  Before (Manual Hassle)
+                </h3>
+                <ul className="mt-5 space-y-3.5">
+                  {story.before.map((point) => (
+                    <li key={point} className="flex gap-3 text-[15px] font-medium leading-6 text-slate-600">
+                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-rose-50 text-rose-600 ring-1 ring-rose-200/70">
+                        <X className="h-3.5 w-3.5" />
+                      </span>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </Reveal>
+
+            <Reveal delay={100}>
+              <article className="relative h-full overflow-hidden rounded-2xl border border-[#059669]/35 bg-white p-6 shadow-[0_18px_40px_-18px_rgba(5,150,105,0.25)] sm:p-7">
+                <div className="absolute inset-x-0 top-0 h-1 bg-[#059669]" />
+                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#059669]">After</p>
+                <h3 className="mt-2 font-display text-xl font-extrabold text-[#0B2559] sm:text-2xl">
+                  After Karobar Jadeed (Your New System)
+                </h3>
+                <ul className="mt-5 space-y-3.5">
+                  {story.after.map((point) => (
+                    <li key={point} className="flex gap-3 text-[15px] font-medium leading-6 text-slate-700">
+                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#059669] text-white">
+                        <Check className="h-3.5 w-3.5" />
+                      </span>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      <section className="bg-white py-16">
-        <div className="container-page grid gap-8 lg:grid-cols-2">
-          <div>
-            <h2 className="font-display text-3xl font-extrabold text-slate-900">Features</h2>
-            <ul className="mt-6 grid gap-3">
+      {/* -------------------- 5-Step Process + What You Get ------------------- */}
+      <section className="container-page py-14 sm:py-20">
+        <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+          <Reveal>
+            <p className="section-kicker">Our Process</p>
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#0B2559] sm:text-4xl">
+              How We Build &amp; Launch It
+            </h2>
+            <p className="mt-3 text-base font-medium leading-7 text-slate-600">
+              Tap any step to see how we take you from messy manual work to a live system.
+            </p>
+            <div className="mt-6">
+              <BuildProcessTimeline steps={standardBuildSteps} previews={story.stepPreviews} />
+            </div>
+          </Reveal>
+
+          <Reveal delay={100}>
+            <p className="section-kicker">What You Get</p>
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#0B2559] sm:text-4xl">
+              Everything set up for your team
+            </h2>
+            <p className="mt-3 text-base font-medium leading-7 text-slate-600">
+              Practical features built for everyday staff use—no steep learning curve.
+            </p>
+            <ul className="mt-6 grid grid-cols-1 gap-3">
               {service.features.map((feature) => (
-                <li key={feature} className="flex gap-3 rounded-2xl border border-slate-100 p-4 text-sm font-bold text-slate-700">
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
-                  {feature}
+                <li
+                  key={feature}
+                  className="flex items-start gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 transition-colors duration-300 hover:border-[#059669]/40"
+                >
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#059669]" />
+                  <span className="text-sm font-bold leading-6 text-[#0B2559]">{feature}</span>
                 </li>
               ))}
             </ul>
-          </div>
-          <div>
-            <h2 className="font-display text-3xl font-extrabold text-slate-900">Benefits</h2>
-            <ul className="mt-6 grid gap-3">
-              {service.benefits.map((benefit) => (
-                <li key={benefit} className="flex gap-3 rounded-2xl border border-slate-100 p-4 text-sm font-bold text-slate-700">
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
-                  {benefit}
-                </li>
-              ))}
-            </ul>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      <section className="container-page py-16">
-        <h2 className="font-display text-3xl font-extrabold text-slate-900">Our Process</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-5">
-          {service.process.map((step, index) => (
-            <div key={step} className="rounded-[24px] bg-white p-5 shadow-sm">
-              <span className="text-3xl font-extrabold text-emerald-600">{index + 1}</span>
-              <p className="mt-4 text-sm font-extrabold leading-6 text-slate-900">{step}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-white py-16">
-        <div className="container-page grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-          <div>
-            <h2 className="font-display text-3xl font-extrabold text-slate-900">FAQs</h2>
-            <div className="mt-6 grid gap-4">
-              {service.faqs.map((faq) => (
-                <article key={faq.question} className="rounded-[24px] border border-slate-100 p-5">
-                  <h3 className="font-extrabold text-slate-900">{faq.question}</h3>
-                  <p className="mt-2 text-sm font-medium leading-6 text-slate-600">{faq.answer}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-          <ContactForm />
-        </div>
-      </section>
-
-      <section className="container-page py-16">
-        <div className="grid gap-6 md:grid-cols-2">
-          <div>
-            <h2 className="font-display text-2xl font-extrabold text-slate-900">Related Services</h2>
+      {/* ------------------ Related Services & Industries ------------------ */}
+      <section className="border-y border-[#E2E8F0] bg-[#F4F8FB] py-14 sm:py-20">
+        <div className="container-page grid gap-8 md:grid-cols-2">
+          <Reveal>
+            <p className="section-kicker">Works Great With</p>
+            <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#0B2559] sm:text-3xl">
+              Related Services
+            </h2>
             <div className="mt-5 grid gap-3">
               {relatedServices.map((item) => (
-                <Link key={item.slug} to={`/services/${item.slug}`} className="rounded-2xl bg-white p-4 text-sm font-extrabold text-slate-800 shadow-sm hover:text-emerald-700">
-                  {item.title}
+                <Link
+                  key={item.slug}
+                  to={`/services/${item.slug}`}
+                  className="group flex min-h-[56px] items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5 text-sm font-extrabold text-[#0B2559] transition-all hover:border-[#059669]/45 hover:shadow-sm"
+                >
+                  <span>{item.title}</span>
+                  <ArrowRight className="h-4 w-4 text-[#059669] transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
                 </Link>
               ))}
             </div>
-          </div>
-          <div>
-            <h2 className="font-display text-2xl font-extrabold text-slate-900">Related Industries</h2>
+          </Reveal>
+
+          <Reveal delay={100}>
+            <p className="section-kicker">Popular For</p>
+            <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#0B2559] sm:text-3xl">
+              Related Industries
+            </h2>
             <div className="mt-5 grid gap-3">
               {relatedIndustries.map((item) => (
-                <Link key={item.slug} to={`/industries/${item.slug}`} className="rounded-2xl bg-white p-4 text-sm font-extrabold text-slate-800 shadow-sm hover:text-emerald-700">
-                  {item.title}
+                <Link
+                  key={item.slug}
+                  to={`/industries/${item.slug}`}
+                  className="group flex min-h-[56px] items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5 text-sm font-extrabold text-[#0B2559] transition-all hover:border-[#059669]/45 hover:shadow-sm"
+                >
+                  <span>{item.title}</span>
+                  <ArrowRight className="h-4 w-4 text-[#059669] transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
                 </Link>
               ))}
             </div>
-          </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ------------------------ FAQ + Consultation ------------------------ */}
+      <section id="consultation" className="scroll-mt-28 bg-white py-14 sm:py-20">
+        <div className="container-page grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+          <Reveal>
+            <p className="section-kicker">Questions</p>
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#0B2559] sm:text-4xl">
+              Common questions
+            </h2>
+            <div className="mt-6 space-y-3">
+              {service.faqs.map((faq, index) => (
+                <details
+                  key={faq.question}
+                  open={index === 0}
+                  className="group/faq rounded-2xl border border-[#E2E8F0] bg-[#FAFBFD] transition-colors open:border-[#059669]/35 open:bg-white"
+                >
+                  <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-[15px] font-bold text-[#0B2559] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] [&::-webkit-details-marker]:hidden">
+                    {faq.question}
+                    <ChevronDown className="h-5 w-5 shrink-0 text-slate-500 transition-transform duration-300 group-open/faq:rotate-180 group-open/faq:text-[#059669] motion-reduce:transition-none" />
+                  </summary>
+                  <p className="px-5 pb-5 text-sm font-medium leading-6 text-slate-600">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </Reveal>
+
+          <Reveal delay={100}>
+            <p className="section-kicker">Free Consultation</p>
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#0B2559] sm:text-4xl">
+              Get {service.title} for Your Business
+            </h2>
+            <p className="mt-3 mb-6 text-base font-medium leading-7 text-slate-600">
+              Tell us a little about your business. We reply within one working day with a clear, simple plan.
+            </p>
+            <ContactForm appearance="brand" />
+          </Reveal>
         </div>
       </section>
     </main>

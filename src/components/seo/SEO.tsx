@@ -50,7 +50,11 @@ export function SEO({
 }: SeoProps) {
   useEffect(() => {
     const canonical = `${contact.siteUrl}${canonicalPath === "/" ? "/" : canonicalPath}`;
-    const socialImage = image ?? `${contact.siteUrl}/logo.png`;
+    const socialImage = image
+      ? image.startsWith("http")
+        ? image
+        : `${contact.siteUrl}${image.startsWith("/") ? image : `/${image}`}`
+      : `${contact.siteUrl}/logo.png`;
 
     document.title = title;
     setMeta('meta[name="description"]', "content", description);

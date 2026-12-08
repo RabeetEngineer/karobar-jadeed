@@ -22,7 +22,7 @@ export const industries: Industry[] = [
   {
     title: "Clinics & Healthcare",
     slug: "clinics-healthcare",
-    image: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/clinics-healthcare.webp",
     built: "Appointment pages, patient inquiries, reminders, CRM",
     result: "Fewer missed patient inquiries",
     tags: ["Website", "Booking", "CRM"],
@@ -47,7 +47,7 @@ export const industries: Industry[] = [
   {
     title: "Online Quran Academies",
     slug: "online-quran-academies",
-    image: "https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/online-quran-academies.webp",
     built: "Trial class booking, international fee plans, WhatsApp & student CRM",
     result: "More international student enrollments",
     tags: ["Trial Booking", "WhatsApp", "Student CRM"],
@@ -91,7 +91,7 @@ export const industries: Industry[] = [
   {
     title: "Schools & Institutes",
     slug: "schools-institutes",
-    image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/schools-institutes.webp",
     built: "Admission forms, parent communication, inquiry tracking",
     result: "Better admission follow-up",
     tags: ["Admissions", "CRM", "Reminders"],
@@ -116,7 +116,7 @@ export const industries: Industry[] = [
   {
     title: "Restaurants & Cafes",
     slug: "restaurants-cafes",
-    image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/restaurants-cafes.webp",
     built: "Digital menus, WhatsApp ordering, repeat customer flows",
     result: "Faster order handling",
     tags: ["WhatsApp", "Menu", "Orders"],
@@ -141,7 +141,7 @@ export const industries: Industry[] = [
   {
     title: "Real Estate",
     slug: "real-estate",
-    image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/real-estate.webp",
     built: "Property pages, buyer lead pipeline, follow-ups",
     result: "Serious buyers tracked first",
     tags: ["Landing Page", "Leads", "CRM"],
@@ -166,7 +166,7 @@ export const industries: Industry[] = [
   {
     title: "Ecommerce Stores",
     slug: "ecommerce-stores",
-    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/ecommerce-stores.webp",
     built: "Storefronts, product flow, order alerts",
     result: "Cleaner online selling",
     tags: ["Store", "Products", "Orders"],
@@ -191,7 +191,7 @@ export const industries: Industry[] = [
   {
     title: "Travel Agencies",
     slug: "travel-agencies",
-    image: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/travel-agencies.webp",
     built: "Package pages, inquiry forms, lead CRM",
     result: "Cleaner trip inquiries",
     tags: ["Packages", "Leads", "CRM"],
@@ -216,7 +216,7 @@ export const industries: Industry[] = [
   {
     title: "Service Businesses",
     slug: "service-businesses",
-    image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/service-businesses.webp",
     built: "Lead forms, estimates, bookings, follow-ups",
     result: "More organized sales",
     tags: ["Leads", "CRM", "Reports"],
@@ -241,7 +241,7 @@ export const industries: Industry[] = [
   {
     title: "Gyms & Fitness",
     slug: "gyms-fitness",
-    image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/gyms-fitness.webp",
     built: "Membership pages, trial bookings, reminders",
     result: "More trial bookings",
     tags: ["Membership", "Booking", "Reminders"],
@@ -266,7 +266,7 @@ export const industries: Industry[] = [
   {
     title: "Salons & Beauty",
     slug: "salons-beauty",
-    image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/salons-beauty.webp",
     built: "Service menu, booking, customer reminders",
     result: "More repeat visits",
     tags: ["Booking", "Menu", "WhatsApp"],
@@ -291,7 +291,7 @@ export const industries: Industry[] = [
   {
     title: "Legal & Consultants",
     slug: "legal-consultants",
-    image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/legal-consultants.webp",
     built: "Credibility pages, consultation booking, lead tracking",
     result: "More qualified inquiries",
     tags: ["Consultation", "Booking", "Leads"],
@@ -316,7 +316,7 @@ export const industries: Industry[] = [
   {
     title: "Super Stores",
     slug: "super-stores",
-    image: "https://images.unsplash.com/photo-1601598851547-4302969d0614?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/super-stores.webp",
     built: "Promotions, loyalty, customer lists, reporting",
     result: "Better customer retention",
     tags: ["Promos", "Loyalty", "Reports"],
@@ -341,7 +341,7 @@ export const industries: Industry[] = [
   {
     title: "Small Businesses",
     slug: "small-businesses",
-    image: "https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/industries/small-businesses.webp",
     built: "Starter websites, WhatsApp leads, CRM, automation",
     result: "A clearer digital foundation",
     tags: ["Website", "WhatsApp", "Automation"],
